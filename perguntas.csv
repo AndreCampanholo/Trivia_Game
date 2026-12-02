@@ -1,0 +1,51 @@
+id;dificuldade;enunciado;alternativa_a;alternativa_b;alternativa_c;alternativa_d;resposta_correta
+0;FACIL;Qual é a capital do Brasil?;Rio de Janeiro;Brasília;São Paulo;Salvador;1
+1;FACIL;Quantos lados tem um triângulo?;3;4;5;6;0
+2;FACIL;Qual é o maior planeta do sistema solar?;Terra;Marte;Júpiter;Saturno;2
+3;FACIL;Quem pintou a Mona Lisa?;Van Gogh;Picasso;Da Vinci;Monet;2
+4;FACIL;Qual é o oceano mais extenso do mundo?;Atlântico;Índico;Pacífico;Ártico;2
+5;FACIL;Quantos dias tem fevereiro em um ano bissexto?;28;29;30;31;1
+6;FACIL;Qual dos animais a seguir é um mamífero?;Tubarão;Jacaré;Golfinho;Pinguim;2
+7;FACIL;Em que país fica a Torre Eiffel?;Itália;Espanha;França;Alemanha;2
+8;FACIL;Qual é o resultado de 7 x 8?;54;56;58;64;1
+9;FACIL;Quem é o personagem principal da saga Harry Potter?;Rony;Draco;Harry;Neville;2
+10;FACIL;Qual cor se obtém misturando azul e amarelo?;Verde;Roxo;Laranja;Marrom;0
+11;FACIL;Quantas cordas tem um violão convencional?;4;5;6;7;2
+12;FACIL;Qual é o maior país do mundo em área territorial?;China;Canadá;Rússia;Estados Unidos;2
+13;FACIL;Em qual esporte se usa raquete e rede, jogado individualmente ou em duplas?;Vôlei;Tênis;Futebol;Rúgbi;1
+14;FACIL;Qual é o maior rio do mundo em volume de água?;Nilo;Amazonas;Yangtzé;Mississippi;1
+15;MEDIO;Quem escreveu o livro "Dom Casmurro"?;Machado de Assis;José de Alencar;Clarice Lispector;Guimarães Rosa;0
+16;MEDIO;Qual é o nome do processo de divisão celular que forma gametas?;Mitose;Meiose;Osmose;Fotossíntese;1
+17;MEDIO;Em que ano ocorreu a Proclamação da República no Brasil?;1822;1889;1891;1900;1
+18;MEDIO;Qual é o elemento químico de símbolo "Fe"?;Flúor;Ferro;Fósforo;Frâncio;1
+19;MEDIO;Quem foi o primeiro presidente dos Estados Unidos?;Lincoln;Jefferson;Washington;Adams;2
+20;MEDIO;Qual é a unidade de medida da corrente elétrica?;Volt;Watt;Ampère;Ohm;2
+21;MEDIO;Em que continente está localizado o Egito?;Ásia;África;Europa;Oceania;1
+22;MEDIO;Qual é o nome do satélite natural da Terra?;Fobos;Titã;Lua;Europa;2
+23;MEDIO;Qual compositor é conhecido pela obra "As Quatro Estações"?;Mozart;Beethoven;Vivaldi;Bach;2
+24;MEDIO;Quantos ossos tem o corpo humano adulto, em média?;186;206;226;246;1
+25;MEDIO;Qual é a capital da Austrália?;Sydney;Melbourne;Camberra;Perth;2
+26;MEDIO;Qual gás é essencial para a fotossíntese?;Oxigênio;Nitrogênio;Dióxido de carbono;Hidrogênio;2
+27;MEDIO;Quem pintou a obra "Guernica"?;Dalí;Picasso;Miró;Goya;1
+28;MEDIO;Qual é o maior deserto do mundo em área total?;Saara;Gobi;Antártico;Atacama;2
+29;MEDIO;Em que ano começou a Segunda Guerra Mundial?;1914;1939;1945;1933;1
+30;MEDIO;Qual é a moeda oficial do Japão?;Won;Yuan;Iene;Rupia;2
+31;MEDIO;Quantos jogadores titulares compõem um time de vôlei em quadra?;5;6;7;11;1
+32;MEDIO;Qual filósofo grego escreveu a obra "A República"?;Aristóteles;Sócrates;Platão;Epicuro;2
+33;MEDIO;Qual é o maior órgão do corpo humano?;Fígado;Cérebro;Pele;Coração;2
+34;MEDIO;Qual antigo império construiu as pirâmides de Gizé?;Egípcio;Romano;Persa;Babilônico;0
+35;DIFICIL;Qual tratado encerrou oficialmente a Primeira Guerra Mundial?;Tratado de Versalhes;Tratado de Tordesilhas;Tratado de Paris;Congresso de Viena;0
+36;DIFICIL;Quem formulou a Teoria da Relatividade Geral?;Newton;Einstein;Bohr;Heisenberg;1
+37;DIFICIL;Qual partícula subatômica media a força eletromagnética?;Glúon;Fóton;Bóson de Higgs;Neutrino;1
+38;DIFICIL;Em que ano foi assinada a Lei Áurea, que aboliu a escravidão no Brasil?;1822;1888;1891;1850;1
+39;DIFICIL;Qual filósofo alemão escreveu "Assim Falou Zaratustra"?;Kant;Hegel;Nietzsche;Schopenhauer;2
+40;DIFICIL;Qual era a capital do Império Bizantino?;Roma;Atenas;Constantinopla;Alexandria;2
+41;DIFICIL;Qual cientista propôs a tabela periódica dos elementos em sua forma moderna?;Lavoisier;Mendeleev;Dalton;Rutherford;1
+42;DIFICIL;Qual é o nome do processo que retirou Dilma Rousseff da presidência em 2016?;Cassação;Impeachment;Plebiscito;Recall;1
+43;DIFICIL;Qual é a montanha mais alta do mundo medida a partir da base no fundo do oceano?;Everest;Mauna Kea;K2;Kangchenjunga;1
+44;DIFICIL;Em qual batalha Napoleão Bonaparte foi derrotado definitivamente em 1815?;Austerlitz;Trafalgar;Waterloo;Leipzig;2
+45;DIFICIL;Qual enigma matemático ficou sem solução por mais de 350 anos, até ser provado por Andrew Wiles?;Último Teorema de Fermat;Conjectura de Goldbach;Hipótese de Riemann;Problema de Poincaré;0
+46;DIFICIL;Qual organela é responsável pela respiração celular?;Ribossomo;Mitocôndria;Lisossomo;Complexo de Golgi;1
+47;DIFICIL;Quem escreveu "O Príncipe", obra fundamental da teoria política?;Maquiavel;Thomas Hobbes;John Locke;Rousseau;0
+48;DIFICIL;Qual tratado de 1494 dividiu as terras descobertas entre Espanha e Portugal?;Tratado de Tordesilhas;Tratado de Madrid;Bula Intercoetera;Tratado de Utrecht;0
+49;DIFICIL;Qual elemento radioativo natural tem o maior número atômico encontrado em quantidade significativa na Terra?;Urânio;Plutônio;Tório;Rádio;0

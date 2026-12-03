@@ -22,7 +22,7 @@ void *await_signal(void *player_id) {
 }
 
 int main() {
-  carregar_banco_perguntas("perguntas.csv");
+  carregar_banco_perguntas("data/perguntas.csv");
 
   pthread_t player1_buzzer;
   pthread_t player2_buzzer;

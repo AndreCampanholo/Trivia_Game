@@ -29,8 +29,8 @@ int main() {
   P player1;
   P player2;
 
-  pthread_create(player1_buzzer, NULL, await_signal, (void *) player1.player_id);
-  pthread_create(player2_buzzer, NULL, await_signal, (void *) player2.player_id);
+  pthread_create(&player1_buzzer, NULL, await_signal, (void *) &player1.player_id);
+  pthread_create(&player2_buzzer, NULL, await_signal, (void *) &player2.player_id);
 
   return 0;
 }

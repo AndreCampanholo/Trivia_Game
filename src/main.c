@@ -1,6 +1,6 @@
 #include <stdio.h>
-#include <stdbool.h>
 #include <stdlib.h>
+#include <time.h>
 #include <pthread.h>
 
 #include "perguntas.h"
@@ -15,22 +15,35 @@ typedef struct player {
 } P;
 
 // Laço na thread de aguardar o sinal do buzzer dos jogadores.
-void *await_signal(void *player_id) {
-  int *p_id = (int *) player_id;
+void *await_signal(void *arg) {
+  P *player = (P *) arg;
 
+  printf("Jogador %d: thread iniciada, aguardando o buzzer...\n", player->player_id);
 
+  return NULL;
 }
 
 int main() {
+  srand(time(NULL));
   carregar_banco_perguntas("data/perguntas.csv");
 
   pthread_t player1_buzzer;
   pthread_t player2_buzzer;
-  P player1;
-  P player2;
+  P player1 = {1, 0};
+  P player2 = {2, 0};
 
-  pthread_create(&player1_buzzer, NULL, await_signal, (void *) &player1.player_id);
-  pthread_create(&player2_buzzer, NULL, await_signal, (void *) &player2.player_id);
+  if (pthread_create(&player1_buzzer, NULL, await_signal, &player1) != 0) {
+    fprintf(stderr, "Erro ao criar a thread do jogador 1\n");
+    return 1;
+  }
+  if (pthread_create(&player2_buzzer, NULL, await_signal, &player2) != 0) {
+    fprintf(stderr, "Erro ao criar a thread do jogador 2\n");
+    return 1;
+  }
 
+  pthread_join(player1_buzzer, NULL);
+  pthread_join(player2_buzzer, NULL);
+
+  printf("Fim da execução.\n");
   return 0;
 }

@@ -1,11 +1,63 @@
+#include "terminal.h"
+
+/* ------------------------------------------------------------------ *
+ * Este arquivo tem duas implementações da mesma interface (terminal.h):
+ * uma para Linux/macOS (POSIX, usando termios + select) e outra para
+ * Windows (usando conio.h, que já lê tecla a tecla nativamente). O
+ * resto do jogo (jogo.c, perguntas.c) não depende de nenhuma das duas
+ * diretamente, então ele compila sem alterações nos dois sistemas.
+ * ------------------------------------------------------------------ */
+
+#ifdef _WIN32
+
+#include <conio.h>
+#include <windows.h>
+
+void terminal_modo_cbreak(void) {
+  // No Windows, _kbhit()/_getch() já leem uma tecla por vez, direto do
+  // console, sem esperar Enter e sem eco na tela — o equivalente ao
+  // modo "cbreak" do Linux já é o comportamento padrão dessas funções.
+  // Por isso não há nada para configurar aqui.
+}
+
+void terminal_restaurar(void) {
+  // Nada foi alterado em terminal_modo_cbreak, então não há nada a
+  // restaurar.
+}
+
+int terminal_ler_caractere(int timeout_ms) {
+  const int passo_ms = 20;
+  int decorrido = 0;
+
+  while (decorrido < timeout_ms) {
+    if (_kbhit()) {
+      int c = _getch();
+      // Teclas especiais (setas, F1-F12, Home, etc.) chegam como dois
+      // códigos: 0 ou 0xE0 seguido do código real. O jogo só usa teclas
+      // comuns ('a', 'l', dígitos, ESC), então descartamos o segundo
+      // código para não confundir essas teclas especiais com jogadas.
+      if (c == 0 || c == 0xE0) {
+        _getch();
+        continue;
+      }
+      return c;
+    }
+    Sleep(passo_ms);
+    decorrido += passo_ms;
+  }
+  return -1; // tempo esgotado sem nenhuma tecla
+}
+
+#else /* POSIX: Linux / macOS */
+
+#define _POSIX_C_SOURCE 200809L
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include <termios.h>
 #include <signal.h>
 #include <sys/select.h>
-
-#include "terminal.h"
 
 static struct termios termios_original;
 static int modo_cbreak_ativo = 0;
@@ -64,3 +116,5 @@ int terminal_ler_caractere(int timeout_ms) {
   }
   return caractere;
 }
+
+#endif

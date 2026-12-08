@@ -7,10 +7,31 @@ que a sincronização entre jogadores é feita com **threads** e
 
 ## 1. Requisitos
 
-- Linux (usa `termios`, `select`, POSIX threads e semáforos — `pthread.h`,
-  `semaphore.h`).
-- `gcc` com suporte a C99 ou superior.
-- Nenhuma biblioteca externa além da libc/libpthread padrão do sistema.
+O jogo roda tanto em **Linux/macOS** quanto em **Windows**. A lógica de
+threads e semáforos (`src/jogo.c`, `src/perguntas.c`) é a mesma nos dois
+sistemas; só a leitura do teclado (`src/terminal.c`) tem uma
+implementação específica para cada um, escolhida automaticamente em
+tempo de compilação (`#ifdef _WIN32`).
+
+- **Linux/macOS**: `gcc` com suporte a C99+ e à libpthread do sistema
+  (`pthread.h`, `semaphore.h`, já vêm com o sistema).
+- **Windows**: é necessário o **MinGW-w64** com o modelo de threads
+  **POSIX** (não o modelo "win32"), pois é essa variante que implementa
+  de verdade `pthread.h` e `semaphore.h` — não dá para compilar este
+  projeto com o MSVC puro (Visual Studio "cl.exe"), que não tem essas
+  bibliotecas. A forma mais simples de conseguir isso é pelo **MSYS2**:
+
+  1. Instale o [MSYS2](https://www.msys2.org/).
+  2. Abra o terminal **"MSYS2 MinGW64"** (não o "MSYS2 MSYS" nem o
+     "UCRT64" — o importante é usar o ambiente `mingw64`, que traz o
+     GCC com threads POSIX).
+  3. Instale as ferramentas de compilação:
+     ```bash
+     pacman -S --needed mingw-w64-x86_64-gcc make
+     ```
+  4. Navegue até a pasta do projeto e compile normalmente com `make`
+     (veja a seção abaixo) — o Makefile detecta o Windows sozinho e
+     gera `trivia.exe`.
 
 ## 2. Compilação
 
@@ -18,13 +39,21 @@ que a sincronização entre jogadores é feita com **threads** e
 make
 ```
 
-Isso gera o executável `trivia` na raiz do projeto, a partir dos fontes
-em `src/` (compilados com `-Wall -Wextra -pthread`).
+No Windows, rode esse mesmo comando dentro do terminal "MSYS2 MinGW64".
+O Makefile detecta o sistema operacional automaticamente e gera
+`trivia.exe` (em vez de `trivia`), a partir dos mesmos fontes em
+`src/`. Para apagar o binário gerado, use `make clean`.
 
 ## 3. Como jogar
 
+Linux/macOS:
 ```bash
 ./trivia
+```
+
+Windows (dentro do terminal MSYS2 MinGW64):
+```bash
+./trivia.exe
 ```
 
 1. O jogo pede o nome dos dois jogadores (jogador 1 e jogador 2).
@@ -56,7 +85,11 @@ terminal volta ao modo normal automaticamente.
   perguntas (carrega o CSV, sorteia perguntas, confere respostas).
 - `src/terminal.c` / `include/terminal.h` — coloca o terminal em modo
   "cbreak" (leitura de uma tecla por vez, sem eco, sem esperar Enter) e
-  oferece uma leitura de caractere com timeout (`select`).
+  oferece uma leitura de caractere com timeout. Este arquivo tem duas
+  implementações da mesma interface, escolhidas com `#ifdef _WIN32`:
+  uma usando `termios`/`select` (Linux/macOS) e outra usando `conio.h`
+  (Windows). É o único arquivo do projeto que depende do sistema
+  operacional — `jogo.c` e `perguntas.c` são iguais nos dois.
 - `src/jogo.c` / `include/jogo.h` — **todo o uso de threads e
   semáforos está aqui**, descrito em detalhes abaixo.
 - `src/main.c` — ponto de entrada, apenas chama `jogo_executar`.

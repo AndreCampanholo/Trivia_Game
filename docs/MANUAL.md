@@ -12,7 +12,7 @@ que a sincronização entre jogadores é feita com **threads** e
 - `gcc` com suporte a C99 ou superior.
 - Nenhuma biblioteca externa além da libc/libpthread padrão do sistema.
 
-## 2. Como compilar
+## 2. Compilação
 
 ```bash
 make
@@ -50,7 +50,7 @@ em `src/` (compilados com `-Wall -Wextra -pthread`).
 Ao final, o placar de cada jogador e o vencedor são exibidos, e o
 terminal volta ao modo normal automaticamente.
 
-## 4. Onde está cada coisa no código fonte
+## 4. Organização do código fonte
 
 - `src/perguntas.c` / `include/perguntas.h` — TAD do banco de
   perguntas (carrega o CSV, sorteia perguntas, confere respostas).
@@ -61,7 +61,7 @@ terminal volta ao modo normal automaticamente.
   semáforos está aqui**, descrito em detalhes abaixo.
 - `src/main.c` — ponto de entrada, apenas chama `jogo_executar`.
 
-## 5. Threads — onde e por quê
+## 5. Explicação das threads
 
 O jogo mantém, ao mesmo tempo, **4 threads**:
 
@@ -94,7 +94,7 @@ elimina essa corrida: só existe um leitor de `stdin`, e ele decide, de
 forma determinística e protegida por mutex, o que cada tecla significa
 antes de sinalizar a thread certa.
 
-## 6. Semáforos — onde e por quê
+## 6. Explicação dos semáforos
 
 Quatro semáforos (`sem_t`, POSIX) coordenam as 4 threads:
 
@@ -132,18 +132,3 @@ resposta para garantir que nenhuma thread fique presa em `sem_wait`
 esperando um evento que nunca vai ocorrer; cada thread, ao acordar,
 verifica a flag `jogo_encerrado` e retorna, permitindo que
 `pthread_join` finalize todas elas antes do programa encerrar.
-
-## 7. Resumo da ideia original aplicada
-
-A ideia inicial era: duas threads, cada uma esperando o sinal (buzzer)
-do seu respectivo jogador; a primeira que recebe o sinal ganha a
-região crítica (responder); a outra "é desligada". A implementação
-final preserva exatamente essa essência, mas com um ajuste importante
-de engenharia: em vez de cada thread de jogador *ler* o teclado
-diretamente (o que causaria corrida e perda de teclas, como explicado
-acima), uma thread de entrada dedicada lê o teclado e **sinaliza** a
-thread do jogador vencedor via semáforo. A thread "perdedora" não é
-destruída — ela continua dormindo em seu próprio semáforo e pode ser
-acordada mais tarde, na mesma rodada, caso o vencedor erre e a vez
-seja repassada a ela, ou na rodada seguinte, caso ela vença o próximo
-buzzer.

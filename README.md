@@ -8,6 +8,6 @@ make
 ./trivia
 ```
 
-Veja [MANUAL.md](MANUAL.md) para instruções detalhadas de instalação,
+Veja o [MANUAL.md](MANUAL.md) para instruções detalhadas de instalação,
 como jogar, e a explicação de onde e por que threads e semáforos são
 usados no código.

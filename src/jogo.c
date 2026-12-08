@@ -4,11 +4,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include <pthread.h>
-#include <semaphore.h>
 #include <time.h>
 
 #include "jogo.h"
 #include "perguntas.h"
+#include "semaforo.h"
 #include "terminal.h"
 
 #define NUM_JOGADORES 2
@@ -72,16 +72,16 @@ typedef struct {
 static pthread_mutex_t mutex_estado = PTHREAD_MUTEX_INITIALIZER;
 static EstadoRodada estado;
 
-static sem_t sem_turno[NUM_JOGADORES];
-static sem_t sem_resposta_pronta;
-static sem_t sem_fim_rodada;
+static semaforo_t sem_turno[NUM_JOGADORES];
+static semaforo_t sem_resposta_pronta;
+static semaforo_t sem_fim_rodada;
 
 static Jogador jogadores[NUM_JOGADORES];
 static PERGUNTA *volatile pergunta_atual;
 static volatile int jogo_encerrado = 0; // 1 quando o jogador pede para sair (ESC)
 
-static void drenar_semaforo(sem_t *sem) {
-  while (sem_trywait(sem) == 0) {
+static void drenar_semaforo(semaforo_t *sem) {
+  while (semaforo_tentar(sem) == 0) {
     // descarta sinais pendentes de uma rodada anterior
   }
 }
@@ -108,9 +108,9 @@ static void acordar_todos_para_encerrar(void) {
   estado.fase = FASE_FIM;
   pthread_mutex_unlock(&mutex_estado);
 
-  sem_post(&sem_turno[0]);
-  sem_post(&sem_turno[1]);
-  sem_post(&sem_resposta_pronta);
+  semaforo_sinalizar(&sem_turno[0]);
+  semaforo_sinalizar(&sem_turno[1]);
+  semaforo_sinalizar(&sem_resposta_pronta);
 }
 
 /* -------------------------- thread de jogador ------------------------- */
@@ -122,7 +122,7 @@ static void *rotina_jogador(void *arg) {
     // Dorme aqui até que a thread de entrada avise que é a vez deste
     // jogador (porque ele apertou o buzzer primeiro, ou porque o outro
     // jogador acabou de errar e passou a vez).
-    sem_wait(&sem_turno[jog->indice]);
+    semaforo_esperar(&sem_turno[jog->indice]);
 
     pthread_mutex_lock(&mutex_estado);
     int encerrado = jogo_encerrado;
@@ -137,7 +137,7 @@ static void *rotina_jogador(void *arg) {
     clock_gettime(CLOCK_REALTIME, &prazo);
     prazo.tv_sec += TEMPO_RESPOSTA_SEG;
 
-    int obteve_resposta = (sem_timedwait(&sem_resposta_pronta, &prazo) == 0);
+    int obteve_resposta = (semaforo_esperar_ate(&sem_resposta_pronta, &prazo) == 0);
 
     pthread_mutex_lock(&mutex_estado);
     if (jogo_encerrado) { pthread_mutex_unlock(&mutex_estado); break; }
@@ -157,7 +157,7 @@ static void *rotina_jogador(void *arg) {
       pthread_mutex_lock(&mutex_estado);
       estado.fase = FASE_FIM;
       pthread_mutex_unlock(&mutex_estado);
-      sem_post(&sem_fim_rodada);
+      semaforo_sinalizar(&sem_fim_rodada);
     } else {
       if (!obteve_resposta) {
         printf("\n%s não respondeu a tempo.\n", jog->nome);
@@ -170,13 +170,13 @@ static void *rotina_jogador(void *arg) {
         pthread_mutex_lock(&mutex_estado);
         estado.jogador_da_vez = outro;
         pthread_mutex_unlock(&mutex_estado);
-        sem_post(&sem_turno[outro]); // dá a chance ao outro jogador
+        semaforo_sinalizar(&sem_turno[outro]); // dá a chance ao outro jogador
       } else {
         printf("Os dois jogadores erraram essa pergunta.\n");
         pthread_mutex_lock(&mutex_estado);
         estado.fase = FASE_FIM;
         pthread_mutex_unlock(&mutex_estado);
-        sem_post(&sem_fim_rodada);
+        semaforo_sinalizar(&sem_fim_rodada);
       }
     }
   }
@@ -223,7 +223,7 @@ static void *rotina_entrada(void *arg) {
         estado.fase = FASE_RESPOSTA;
         estado.jogador_da_vez = indice_buzinado;
         pthread_mutex_unlock(&mutex_estado);
-        sem_post(&sem_turno[indice_buzinado]);
+        semaforo_sinalizar(&sem_turno[indice_buzinado]);
       } else {
         pthread_mutex_unlock(&mutex_estado);
       }
@@ -232,7 +232,7 @@ static void *rotina_entrada(void *arg) {
         pthread_mutex_lock(&mutex_estado);
         estado.resposta_digitada = c - '0';
         pthread_mutex_unlock(&mutex_estado);
-        sem_post(&sem_resposta_pronta);
+        semaforo_sinalizar(&sem_resposta_pronta);
       }
     }
     // em FASE_FIM, teclas são ignoradas até a próxima rodada começar
@@ -285,10 +285,10 @@ void jogo_executar(const char *caminho_csv, int numero_de_rodadas) {
   pthread_t thread_entrada;
   pthread_t thread_jogador[NUM_JOGADORES];
 
-  sem_init(&sem_turno[0], 0, 0);
-  sem_init(&sem_turno[1], 0, 0);
-  sem_init(&sem_resposta_pronta, 0, 0);
-  sem_init(&sem_fim_rodada, 0, 0);
+  semaforo_iniciar(&sem_turno[0], 0);
+  semaforo_iniciar(&sem_turno[1], 0);
+  semaforo_iniciar(&sem_resposta_pronta, 0);
+  semaforo_iniciar(&sem_fim_rodada, 0);
 
   pthread_create(&thread_entrada, NULL, rotina_entrada, NULL);
   for (int i = 0; i < NUM_JOGADORES; i++) {
@@ -353,7 +353,7 @@ void jogo_executar(const char *caminho_csv, int numero_de_rodadas) {
     } else {
       // Espera a(s) thread(s) de jogador resolverem a rodada (acerto,
       // os dois erraram, ou o jogo foi encerrado pelo ESC).
-      sem_wait(&sem_fim_rodada);
+      semaforo_esperar(&sem_fim_rodada);
     }
 
     printf("\n--- Placar ---\n");
@@ -369,10 +369,10 @@ void jogo_executar(const char *caminho_csv, int numero_de_rodadas) {
     pthread_join(thread_jogador[i], NULL);
   }
 
-  sem_destroy(&sem_turno[0]);
-  sem_destroy(&sem_turno[1]);
-  sem_destroy(&sem_resposta_pronta);
-  sem_destroy(&sem_fim_rodada);
+  semaforo_destruir(&sem_turno[0]);
+  semaforo_destruir(&sem_turno[1]);
+  semaforo_destruir(&sem_resposta_pronta);
+  semaforo_destruir(&sem_fim_rodada);
 
   terminal_restaurar();
 

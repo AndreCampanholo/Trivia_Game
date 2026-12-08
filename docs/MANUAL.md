@@ -88,8 +88,16 @@ terminal volta ao modo normal automaticamente.
   oferece uma leitura de caractere com timeout. Este arquivo tem duas
   implementações da mesma interface, escolhidas com `#ifdef _WIN32`:
   uma usando `termios`/`select` (Linux/macOS) e outra usando `conio.h`
-  (Windows). É o único arquivo do projeto que depende do sistema
-  operacional — `jogo.c` e `perguntas.c` são iguais nos dois.
+  (Windows). Junto com `semaforo.c`, é um dos dois arquivos do projeto
+  que dependem do sistema operacional — `jogo.c` e `perguntas.c` são
+  iguais em todos.
+- `src/semaforo.c` / `include/semaforo.h` — camada portável de
+  semáforos (`semaforo_t`). No Linux e no Windows cada função apenas
+  repassa para a chamada POSIX correspondente (`semaforo_esperar` →
+  `sem_wait`, `semaforo_esperar_ate` → `sem_timedwait`, etc.). No macOS,
+  que não implementa semáforos POSIX sem nome (`sem_init` falha com
+  `ENOSYS`) nem `sem_timedwait`, o semáforo é feito com contador +
+  `pthread_mutex_t` + `pthread_cond_t`, com a mesma semântica.
 - `src/jogo.c` / `include/jogo.h` — **todo o uso de threads e
   semáforos está aqui**, descrito em detalhes abaixo.
 - `src/main.c` — ponto de entrada, apenas chama `jogo_executar`.
@@ -129,7 +137,10 @@ antes de sinalizar a thread certa.
 
 ## 6. Explicação dos semáforos
 
-Quatro semáforos (`sem_t`, POSIX) coordenam as 4 threads:
+Quatro semáforos (`sem_t`, POSIX) coordenam as 4 threads. No código
+eles são declarados como `semaforo_t` e usados pelas funções de
+`semaforo.h`, que no Linux são exatamente as chamadas `sem_*` citadas na
+tabela abaixo (veja a seção 4 para o caso do macOS):
 
 | Semáforo | Inicializado em | Postado (`sem_post`) por | Esperado (`sem_wait`/`sem_timedwait`) por | Para quê |
 |---|---|---|---|---|

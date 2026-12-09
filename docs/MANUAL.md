@@ -1,4 +1,4 @@
-# Trivia Game — Disputa de Buzzer
+# Trivia Game
 
 Trabalho da disciplina SSC0140 — Sistemas Operacionais I (ICMC-USP).
 Jogo de perguntas e respostas com dois jogadores no mesmo teclado, em
